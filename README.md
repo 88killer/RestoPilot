@@ -6,6 +6,22 @@ RestoPilot 研究如何对图像中的不同退化区域自主选择修复工具
 
 > 当前仓库是研究原型。Windows 启动流程已完成静态检查，尚未经过 Windows GPU 实机端到端验证。
 
+## 修复效果
+
+[![RestoPilot 三组修复对照，附方法、整图 PSNR 和同位置局部放大](docs/media/restoration/comparison-overview.png)](docs/media/restoration/comparison-overview.png)
+
+C013 取自冻结版之后的跨区调度实验（Kaggle `383717390`，预算 2）。面积加权把第二次调用用在键盘去模糊上，这一例的 PSNR 从直接跨区打分的 27.27 dB 提升至 32.74 dB，与原面积顺序持平。图中另外两组 0813 展示早期局部修复相对全图固定基线的效果。
+
+### 更多修复样例
+
+以下是早期实验的典型案例，分数为整图 PSNR。0814 右栏使用区域固定规则，其余两例右栏为学习式区域修复。
+
+| 场景 | 退化输入 | 全图固定基线 | 区域修复 |
+| --- | --- | --- | --- |
+| **0813 · 三区域退化**<br>看左侧灰衣附近的彩色噪点 | ![0813 退化输入](docs/media/restoration/0813-three-regions-input.webp)<br>29.07 dB | ![0813 全图固定基线](docs/media/restoration/0813-three-regions-whole-fixed.webp)<br>29.93 dB | ![0813 学习式区域修复](docs/media/restoration/0813-three-regions-regional.webp)<br>**31.30 dB** |
+| **0814 · 大部分区域清晰**<br>看建筑中央模糊区的窗灯 | ![0814 退化输入](docs/media/restoration/0814-local-blur-input.webp)<br>26.70 dB | ![0814 全图固定基线](docs/media/restoration/0814-local-blur-whole-fixed.webp)<br>26.70 dB | ![0814 区域固定规则](docs/media/restoration/0814-local-blur-regional.webp)<br>**28.88 dB** |
+| **0815 · 全图退化**<br>比较菌盖表面的纹理 | ![0815 退化输入](docs/media/restoration/0815-global-input.webp)<br>27.39 dB | ![0815 全图固定基线](docs/media/restoration/0815-global-whole-fixed.webp)<br>27.57 dB | ![0815 学习式区域修复](docs/media/restoration/0815-global-regional.webp)<br>**28.58 dB** |
+
 ## 工作流程
 
 1. **生成测试样本**：从清晰原图合成噪声、运动模糊、JPEG 压缩及其组合，同时保存区域标注。
