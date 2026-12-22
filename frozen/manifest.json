@@ -1,0 +1,35 @@
+{
+  "kaggle_version": 386339888,
+  "weights_parent_kaggle_version": 385975157,
+  "policy": {
+    "lambda_c": 0.5,
+    "budget": 2,
+    "threshold": 0.5,
+    "context": 32,
+    "max_region_steps": 3,
+    "gate": {
+      "probability": 0.69,
+      "entropy": 0.7556521517956494
+    },
+    "step2_score_flag_refresh": true,
+    "feedback_flags": "initial"
+  },
+  "sha256": {
+    "AgenticIR/region_ir/core.py": "2fc093a908f800d13f986410abd1ec79471c55973a71c6174c4da3d9600bbe75",
+    "AgenticIR/region_ir/localizer.py": "49ddbfa1e6d6cf8c44ec10ebb861b350a264bbaa6670b0b947149f84a50b61a3",
+    "AgenticIR/region_ir/feedback.py": "e1d8e9d5240ca4c3342351cfcf69dbc09c948e639471546ef9794aa4e7fc9b86",
+    "AgenticIR/region_ir/model_worker.py": "d0c72e5b9daffba2f0749a8c8fdad40f009110e545fb0aecd9856fc3bbc6d6a0",
+    "AgenticIR/runs/full_three_seed_localizers_20261029_175918/locator43/calibration.json": "2ec3d279f74974d2cfe7ff85600a13000fd2167931039bc79dbff3326af3b070",
+    "AgenticIR/runs/full_three_seed_localizers_20261029_175918/locator43/best.pt": "b19f7189769b9be1a560835836bd019eb39e238ad824da9d3dd67e5a7852dc52",
+    "AgenticIR/work/weights/fbcnn_color.pth": "8b0e4ef23d59cf7ac934a342cb31a17619e4fa4a0b3374a9d78c5174312387e8",
+    "AgenticIR/work/weights/musiq.pth": "e95806b9eae5f3814c410f574ba8e552362bd5bc63d758ed5b97860f5d6185aa",
+    "AgenticIR/work/weights/restormer_author_motion_deblurring.pt": "e17e1875586051988d70ba4dbcf5dc6ae55f7e541c3db10e5c1c021385d220b1",
+    "AgenticIR/work/weights/swinir15.pth": "917cd972f7ba80786871add249ad43e4477ce2db59b4ad63e2fa446f7221d013",
+    "AgenticIR/work/weights/swinir50.pth": "096fcdda50704292ea3dd3ecc25ddaf5e3d17252fc76df955f9521e1339aea05",
+    "AgenticIR/region_ir/policy.py": "ab4a1ec057572d3ac153a0a3dc20ed8b736d425ef153f3d67820d05cd0d7eaab",
+    "feedback.json": "e45a1ca4329597128852c8d3eb786570b9cc2cc257c30766984cae079d28823f",
+    "config.json": "845230413d9615abd668ab8db33d5ee54e2249b801c07c2d2ea69127a0c1970b",
+    "cloud_tools.json": "80abada699589ff0efa09b6a864acd04babb35c693b01d886a4dcd2923c16765",
+    "frozen/ranker_51d.npz": "8153a671b974866d935422d3767afe5c9488c858a13cb844f01bda407287e86b"
+  }
+}

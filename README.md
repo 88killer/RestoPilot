@@ -6,6 +6,39 @@ RestoPilot 研究如何对图像中的不同退化区域自主选择修复工具
 
 > 当前仓库是研究原型。Windows 启动流程已完成静态检查，尚未经过 Windows GPU 实机端到端验证。
 
+## 冻结版 386339888
+
+使用冻结的 51 维排序器，耗时代价倍率固定为 **λc = 0.5**，每张图最多调用修复工具两次。每次工具调用均计入预算，反馈拒绝时回滚图像。第二步重新定位，并仅用刷新后的复合区标记计算排序分数。反馈验收继续使用首步的标记和原有规则。冻结配置与依赖权重的校验值见 [版本清单](frozen/manifest.json)。
+
+### 开发集结果
+
+以下为 Kaggle 双 T4 上的预算 2 闭环结果。PSNR 和退化图调用数统计 180 例退化图，干净图单独统计 30 例。
+
+| 方法 | 整图 PSNR | 退化图调用 | 干净图调用 / 改动 |
+| --- | ---: | ---: | ---: |
+| **冻结版 386339888** | **33.5406 dB** | **239** | **1 次 / 0 张** |
+| 原 51 维版 385975157，λc = 0.5 | 33.5207 dB | 241 | 1 次 / 0 张 |
+| 冻结面积加权 | 33.5052 dB | 280 | 7 次 / 3 张 |
+
+相对原 51 维版，逐图平均提高 0.0200 dB，按来源图配对重采样的 95% 区间为 [−0.0025, +0.0630] dB。30 例全图退化对照中，无掩码执行沿用原工具顺序与 34 次调用，平均 PSNR 低 0.0555 dB。本版沿用区域掩码。
+
+### 运行冻结版
+
+使用 Python 3.11、NVIDIA GPU、CUDA 版 PyTorch 2.7.1 和 Git LFS。以下命令从退化图片直接推理，输入只需提供待修复图。开发集验证使用 512×512 图像。
+
+```bash
+git lfs install
+git clone --branch release/frozen-386339888 https://github.com/88killer/RestoPilot.git
+cd RestoPilot
+python -m pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cu128
+python -m pip install -r requirements.txt
+python infer_frozen.py degraded.png output_frozen
+```
+
+输出目录应为新目录。`restored.png` 保存修复图，`trace.json` 记录区域、工具、接受或回滚、停止原因、调用数和耗时。运行入口会校验冻结权重和配置。若权重文件仍是 LFS 指针，可先运行 `git lfs pull`。
+
+新版的预算 2 路径已在 Kaggle Linux 双 T4 上验证。Windows 下使用相同入口需要实机验证。下文的 `开始运行.bat` 对应早期合成退化评估流程。
+
 ## 修复效果
 
 [![RestoPilot 三组修复对照，附方法、整图 PSNR 和同位置局部放大](docs/media/restoration/comparison-overview.png)](docs/media/restoration/comparison-overview.png)
@@ -22,7 +55,7 @@ C013 取自冻结版之后的跨区调度实验（Kaggle `383717390`，预算 2�
 | **0814 · 大部分区域清晰**<br>看建筑中央模糊区的窗灯 | ![0814 退化输入](docs/media/restoration/0814-local-blur-input.webp)<br>26.70 dB | ![0814 全图固定基线](docs/media/restoration/0814-local-blur-whole-fixed.webp)<br>26.70 dB | ![0814 区域固定规则](docs/media/restoration/0814-local-blur-regional.webp)<br>**28.88 dB** |
 | **0815 · 全图退化**<br>比较菌盖表面的纹理 | ![0815 退化输入](docs/media/restoration/0815-global-input.webp)<br>27.39 dB | ![0815 全图固定基线](docs/media/restoration/0815-global-whole-fixed.webp)<br>27.57 dB | ![0815 学习式区域修复](docs/media/restoration/0815-global-regional.webp)<br>**28.58 dB** |
 
-## 工作流程
+## 早期合成退化评估流程
 
 1. **生成测试样本**：从清晰原图合成噪声、运动模糊、JPEG 压缩及其组合，同时保存区域标注。
 2. **定位退化**：使用 U-Net 预测退化位置与类型，构建待修复区域。
@@ -30,7 +63,7 @@ C013 取自冻结版之后的跨区调度实验（Kaggle `383717390`，预算 2�
 4. **执行与反馈**：对选定区域调用修复模型，通过画质与区域保护等反馈规则决定是否保留结果，再根据状态决定下一步操作。
 5. **记录结果**：保存 PSNR、SSIM、LPIPS、耗时、调用次数和逐步反馈等记录。
 
-排序器使用离线采集的候选路径及收益标签训练；当前推理过程不会自动更新排序器参数。当前入口是面向**合成退化数据评估**的批量流程，需要清晰参考图来生成输入和计算参考指标。
+排序器使用离线采集的候选路径及收益标签训练；当前推理过程不会自动更新排序器参数。早期批量入口面向**合成退化数据评估**，需要清晰参考图来生成输入和计算参考指标。
 
 ## 环境要求
 
@@ -41,7 +74,7 @@ C013 取自冻结版之后的跨区调度实验（Kaggle `383717390`，预算 2�
 
 Windows 版及具体依赖组合仍需在目标机器上验证。完整步骤见 [Windows 详细操作指南](Windows详细操作指南.md)。
 
-## 下载与运行
+## 早期 Windows 评估入口
 
 仓库中的模型权重使用 Git LFS。先安装 [Git LFS](https://git-lfs.com/)，再在终端执行：
 
@@ -64,7 +97,9 @@ cd RestoPilot
 
 ```text
 RestoPilot/
-├── 开始运行.bat                  Windows 启动脚本
+├── infer_frozen.py               冻结版预算 2 单图入口
+├── frozen/                       51 维权重与版本清单
+├── 开始运行.bat                  早期 Windows 评估入口
 ├── Windows详细操作指南.md        数据、环境和运行说明
 ├── generate_data.py              合成退化数据
 ├── prepare_manifest.py           检查并整理样本清单
